@@ -55,13 +55,14 @@ export function createOrder(order: Omit<Order, 'id' | 'createdAt' | 'status'>): 
 }
 
 export function getStats() {
+  const today = new Date().toDateString()
+  const dailyOrders = orders.filter(o => new Date(o.createdAt).toDateString() === today).length
   const completed = orders.filter(o => o.status === 'completed').length
   const total = orders.length
-  const totalBalance = 1250.0 // Static for now, could be dynamic
 
   return {
+    dailyOrders,
     totalOrders: total,
-    completedOrders: completed,
-    currentBalance: totalBalance
+    completedOrders: completed
   }
 }

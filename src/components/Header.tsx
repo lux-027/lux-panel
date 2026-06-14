@@ -52,7 +52,7 @@ export default function Header() {
               : 'text-slate-700 hover:bg-slate-100'
           }`}
         >
-          Dashboard
+          Ana Sayfa
         </Link>
       </div>
     </header>

@@ -7,9 +7,9 @@ interface DashboardData {
   success: boolean
   orders: Order[]
   stats: {
+    dailyOrders: number
     totalOrders: number
     completedOrders: number
-    currentBalance: number
   }
 }
 
@@ -50,7 +50,7 @@ export default function Home() {
       {/* Welcome Section */}
       <div className="mb-8">
         <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-          Hoş Geldin, Kullanıcı
+          LuxPanel'e Hoşgeldiniz
         </h1>
         <p className="text-slate-600 text-lg">
           Hesap özetiniz ve son siparişleriniz aşağıdadır.
@@ -59,12 +59,12 @@ export default function Home() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        {/* Card 1: Current Balance */}
+        {/* Card 1: Daily Orders */}
         <div className="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition-shadow border border-slate-100">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-slate-600 mb-1">Mevcut Bakiye</p>
-              <p className="text-2xl md:text-3xl font-bold text-brand">₺{stats.currentBalance.toFixed(2)}</p>
+              <p className="text-sm font-medium text-slate-600 mb-1">Günlük Siparişler</p>
+              <p className="text-2xl md:text-3xl font-bold text-brand">{stats.dailyOrders}</p>
             </div>
             <div className="w-12 h-12 bg-brand-50 rounded-lg flex items-center justify-center">
               <svg
