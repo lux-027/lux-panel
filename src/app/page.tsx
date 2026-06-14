@@ -1,4 +1,50 @@
+'use client'
+
+import React, { useState, useEffect } from 'react'
+import { Order } from '@/lib/orders'
+
+interface DashboardData {
+  success: boolean
+  orders: Order[]
+  stats: {
+    totalOrders: number
+    completedOrders: number
+    currentBalance: number
+  }
+}
+
 export default function Home() {
+  const [data, setData] = useState<DashboardData | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const res = await fetch('/api/orders')
+        const result = await res.json()
+        setData(result)
+      } catch (err) {
+        console.error('Error fetching orders:', err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchData()
+  }, [])
+
+  if (loading) {
+    return (
+      <div className="py-8 px-4 md:px-8 bg-white">
+        <div className="flex items-center justify-center h-64">
+          <p className="text-slate-600">Yükleniyor...</p>
+        </div>
+      </div>
+    )
+  }
+
+  const stats = data?.stats || { totalOrders: 0, completedOrders: 0, currentBalance: 0 }
+  const orders = data?.orders || []
+
   return (
     <div className="py-8 px-4 md:px-8 bg-white">
       {/* Welcome Section */}
@@ -7,7 +53,7 @@ export default function Home() {
           Hoş Geldin, Kullanıcı
         </h1>
         <p className="text-slate-600 text-lg">
-          Hesap özetiniz ve hızlı işlemleriniz aşağıdadır.
+          Hesap özetiniz ve son siparişleriniz aşağıdadır.
         </p>
       </div>
 
@@ -18,7 +64,7 @@ export default function Home() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-slate-600 mb-1">Mevcut Bakiye</p>
-              <p className="text-2xl md:text-3xl font-bold text-brand">₺1,250.00</p>
+              <p className="text-2xl md:text-3xl font-bold text-brand">₺{stats.currentBalance.toFixed(2)}</p>
             </div>
             <div className="w-12 h-12 bg-brand-50 rounded-lg flex items-center justify-center">
               <svg
@@ -44,7 +90,7 @@ export default function Home() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-slate-600 mb-1">Toplam Sipariş</p>
-              <p className="text-2xl md:text-3xl font-bold text-slate-900">1,432</p>
+              <p className="text-2xl md:text-3xl font-bold text-slate-900">{stats.totalOrders}</p>
             </div>
             <div className="w-12 h-12 bg-slate-100 rounded-lg flex items-center justify-center">
               <svg
@@ -70,7 +116,7 @@ export default function Home() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-slate-600 mb-1">Tamamlanan</p>
-              <p className="text-2xl md:text-3xl font-bold text-green-600">1,428</p>
+              <p className="text-2xl md:text-3xl font-bold text-green-600">{stats.completedOrders}</p>
             </div>
             <div className="w-12 h-12 bg-green-50 rounded-lg flex items-center justify-center">
               <svg
@@ -155,50 +201,57 @@ export default function Home() {
       {/* Recent Orders Table */}
       <div>
         <h2 className="text-2xl font-bold text-slate-900 mb-4">Son Siparişler</h2>
-        <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
-          <table className="w-full">
-            <thead className="bg-slate-50 border-b border-slate-200">
-              <tr>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Platform</th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Hizmet</th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Miktar</th>
-                <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Durum</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              <tr className="hover:bg-slate-50 transition">
-                <td className="px-6 py-4 text-sm text-slate-900 font-medium">Instagram</td>
-                <td className="px-6 py-4 text-sm text-slate-600">Takipçi</td>
-                <td className="px-6 py-4 text-sm text-slate-900 font-semibold">500</td>
-                <td className="px-6 py-4 text-sm">
-                  <span className="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                    Tamamlandı
-                  </span>
-                </td>
-              </tr>
-              <tr className="hover:bg-slate-50 transition">
-                <td className="px-6 py-4 text-sm text-slate-900 font-medium">TikTok</td>
-                <td className="px-6 py-4 text-sm text-slate-600">Beğeni</td>
-                <td className="px-6 py-4 text-sm text-slate-900 font-semibold">250</td>
-                <td className="px-6 py-4 text-sm">
-                  <span className="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                    Tamamlandı
-                  </span>
-                </td>
-              </tr>
-              <tr className="hover:bg-slate-50 transition">
-                <td className="px-6 py-4 text-sm text-slate-900 font-medium">Instagram</td>
-                <td className="px-6 py-4 text-sm text-slate-600">Beğeni</td>
-                <td className="px-6 py-4 text-sm text-slate-900 font-semibold">1,000</td>
-                <td className="px-6 py-4 text-sm">
-                  <span className="inline-block px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-medium">
-                    İşleniyor
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        {orders.length === 0 ? (
+          <div className="bg-white rounded-xl shadow-sm border border-slate-100 p-6 text-center">
+            <p className="text-slate-600">Henüz sipariş yok</p>
+          </div>
+        ) : (
+          <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+            <table className="w-full">
+              <thead className="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Platform</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Hizmet</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Kullanıcı</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Miktar</th>
+                  <th className="px-6 py-3 text-left text-sm font-semibold text-slate-700">Durum</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {orders.slice(0, 10).map((order) => (
+                  <tr key={order.id} className="hover:bg-slate-50 transition">
+                    <td className="px-6 py-4 text-sm text-slate-900 font-medium capitalize">{order.platform}</td>
+                    <td className="px-6 py-4 text-sm text-slate-600">{order.service}</td>
+                    <td className="px-6 py-4 text-sm text-slate-600">@{order.username}</td>
+                    <td className="px-6 py-4 text-sm text-slate-900 font-semibold">{order.quantity.toLocaleString()}</td>
+                    <td className="px-6 py-4 text-sm">
+                      {order.status === 'completed' && (
+                        <span className="inline-block px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                          Tamamlandı
+                        </span>
+                      )}
+                      {order.status === 'processing' && (
+                        <span className="inline-block px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-medium">
+                          İşleniyor
+                        </span>
+                      )}
+                      {order.status === 'pending' && (
+                        <span className="inline-block px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+                          Beklemede
+                        </span>
+                      )}
+                      {order.status === 'failed' && (
+                        <span className="inline-block px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-medium">
+                          Başarısız
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   )
